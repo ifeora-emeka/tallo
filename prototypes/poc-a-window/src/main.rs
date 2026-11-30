@@ -3,57 +3,25 @@
 //! condition: rounded rects, image and text; resize without flicker; scale change handled.
 //!
 //! `cargo run --release -p poc-a-window` opens the window. `-- --snapshot out.ppm` renders
-//! one frame off-screen to a file (no window), for checking output without a display.
+//! one frame off-screen to a file (no window). `-- --resize-test` resizes the window
+//! itself for a few seconds and prints frame statistics.
 //! Throwaway prototype code, not product code.
-
-mod scene;
-mod text;
 
 use std::sync::Arc;
 use std::time::Instant;
 
-use vello::util::{RenderContext, RenderSurface};
+use gpu::{AA, Presented, renderer};
+use poc_a_window::{gpu, scene, text};
+use vello::util::RenderContext;
 use vello::wgpu;
-use vello::{AaConfig, AaSupport, RenderParams, Renderer, RendererOptions, Scene};
+use vello::{RenderParams, Scene};
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::WindowEvent;
 use winit::event_loop::{ActiveEventLoop, EventLoop};
 use winit::window::{Window, WindowId};
 
-const AA: AaConfig = AaConfig::Area;
-
-fn renderer(device: &wgpu::Device) -> Result<Renderer, String> {
-    Renderer::new(
-        device,
-        RendererOptions {
-            antialiasing_support: AaSupport::area_only(),
-            ..Default::default()
-        },
-    )
-    .map_err(|e| format!("could not create Vello renderer: {e}"))
-}
-
-struct Gfx {
-    window: Arc<Window>,
-    surface: RenderSurface<'static>,
-    renderer: Renderer,
-}
-
-struct App {
-    cx: RenderContext,
-    gfx: Option<Gfx>,
-    text: text::Text,
-    image: vello::peniko::ImageBrush,
-    frame: u64,
-    last_frame_ms: f64,
-    adapter: String,
-    resize_test: Option<ResizeTest>,
-    exit_requested: bool,
-}
-
-/// `--resize-test`: the app resizes its own window every frame for a few seconds and
-/// reports frame times and any frames the surface couldn't deliver.
+/// `--resize-test` state.
 struct ResizeTest {
     started: Instant,
     frame_ms: Vec<f64>,
@@ -64,118 +32,88 @@ struct ResizeTest {
 
 const RESIZE_TEST_SECS: f64 = 5.0;
 
+struct App {
+    cx: RenderContext,
+    gfx: Option<gpu::GpuWindow>,
+    text: text::Text,
+    image: vello::peniko::ImageBrush,
+    frame: u64,
+    last_frame_ms: f64,
+    resize_test: Option<ResizeTest>,
+    exit_requested: bool,
+}
+
 impl App {
     fn render(&mut self) {
         let Some(g) = &mut self.gfx else { return };
         let started = Instant::now();
-        let size = g.window.inner_size();
-        if size.width == 0 || size.height == 0 {
-            return;
-        }
-        if g.surface.config.width != size.width || g.surface.config.height != size.height {
-            self.cx
-                .resize_surface(&mut g.surface, size.width, size.height);
-        }
-        let scale = g.window.scale_factor();
-        let mut logical = Scene::new();
         self.frame += 1;
         let info = scene::Info {
-            size: (size.width as f64 / scale, size.height as f64 / scale),
-            scale,
+            size: g.logical_size(),
+            scale: g.window.scale_factor(),
             frame: self.frame,
             last_frame_ms: self.last_frame_ms,
-            adapter: self.adapter.clone(),
+            adapter: g.adapter.clone(),
         };
+        let mut logical = Scene::new();
         scene::build(&mut logical, &mut self.text, &self.image, &info);
-        let mut physical = Scene::new();
-        physical.append(&logical, Some(vello::kurbo::Affine::scale(scale)));
-
-        let dev = &self.cx.devices[g.surface.dev_id];
-        let frame = match g.surface.surface.get_current_texture() {
-            wgpu::CurrentSurfaceTexture::Success(t)
-            | wgpu::CurrentSurfaceTexture::Suboptimal(t) => t,
-            wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Lost => {
-                self.cx.configure_surface(&g.surface);
+        let size = g.window.inner_size();
+        match g.present(&self.cx, &logical) {
+            Ok(Presented::Yes) => {}
+            Ok(other) => {
                 if let Some(t) = &mut self.resize_test {
-                    t.reconfigured += 1;
+                    if other == Presented::Reconfigured {
+                        t.reconfigured += 1
+                    } else {
+                        t.skipped += 1
+                    }
                 }
                 g.window.request_redraw();
                 return;
             }
-            other => {
-                eprintln!("skipping frame: surface not ready ({other:?})");
-                if let Some(t) = &mut self.resize_test {
-                    t.skipped += 1;
-                }
+            Err(e) => {
+                eprintln!("{e}");
                 return;
             }
+        }
+        self.last_frame_ms = started.elapsed().as_secs_f64() * 1e3;
+
+        let Some(t) = &mut self.resize_test else {
+            return;
         };
-        let params = RenderParams {
-            base_color: vello::peniko::Color::WHITE,
-            width: size.width,
-            height: size.height,
-            antialiasing_method: AA,
-        };
-        if let Err(e) = g.renderer.render_to_texture(
-            &dev.device,
-            &dev.queue,
-            &physical,
-            &g.surface.target_view,
-            &params,
-        ) {
-            eprintln!("render failed: {e}");
+        t.frame_ms.push(self.last_frame_ms);
+        t.sizes_seen.insert((size.width, size.height));
+        let elapsed = t.started.elapsed().as_secs_f64();
+        if elapsed < RESIZE_TEST_SECS {
+            // Sweep width and height on different periods so both shrink and grow.
+            let w = 700.0 + 300.0 * (elapsed * 2.1).sin();
+            let h = 560.0 + 160.0 * (elapsed * 1.3).cos();
+            let _ = g.window.request_inner_size(LogicalSize::new(w, h));
+            g.window.request_redraw();
             return;
         }
-        let mut encoder = dev
-            .device
-            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                label: Some("blit"),
-            });
-        let view = frame
-            .texture
-            .create_view(&wgpu::TextureViewDescriptor::default());
-        g.surface
-            .blitter
-            .copy(&dev.device, &mut encoder, &g.surface.target_view, &view);
-        dev.queue.submit([encoder.finish()]);
-        g.window.pre_present_notify();
-        dev.queue.present(frame);
-        self.last_frame_ms = started.elapsed().as_secs_f64() * 1e3;
-        if let Some(t) = &mut self.resize_test {
-            t.frame_ms.push(self.last_frame_ms);
-            t.sizes_seen.insert((size.width, size.height));
-            let elapsed = t.started.elapsed().as_secs_f64();
-            if elapsed < RESIZE_TEST_SECS {
-                // Sweep width and height on different periods so both shrink and grow.
-                let w = 700.0 + 300.0 * (elapsed * 2.1).sin();
-                let h = 560.0 + 160.0 * (elapsed * 1.3).cos();
-                let _ = g.window.request_inner_size(LogicalSize::new(w, h));
-                g.window.request_redraw();
-            } else {
-                // The first frame includes Vello's shader compilation; report it separately.
-                let first = t.frame_ms.first().copied().unwrap_or(0.0);
-                let mut ms = t.frame_ms[1.min(t.frame_ms.len())..].to_vec();
-                if ms.is_empty() {
-                    ms.push(first);
-                }
-                ms.sort_by(f64::total_cmp);
-                let pct = |p: f64| ms[((ms.len() as f64 - 1.0) * p) as usize];
-                println!(
-                    "resize test: {} frames over {:.1} s, {} distinct sizes; first frame {:.0} ms; then median {:.1} ms, p95 {:.1} ms, max {:.1} ms; skipped {}, reconfigured {}",
-                    t.frame_ms.len(),
-                    elapsed,
-                    t.sizes_seen.len(),
-                    first,
-                    pct(0.5),
-                    pct(0.95),
-                    pct(1.0),
-                    t.skipped,
-                    t.reconfigured
-                );
-                self.exit_requested = true;
-                self.resize_test = None;
-            }
+        // The first frame includes Vello's shader compilation; report it separately.
+        let first = t.frame_ms.first().copied().unwrap_or(0.0);
+        let mut ms = t.frame_ms[1.min(t.frame_ms.len())..].to_vec();
+        if ms.is_empty() {
+            ms.push(first);
         }
+        ms.sort_by(f64::total_cmp);
+        let pct = |p: f64| ms[((ms.len() as f64 - 1.0) * p) as usize];
+        println!(
+            "resize test: {} frames over {:.1} s, {} distinct sizes; first frame {:.0} ms; then median {:.1} ms, p95 {:.1} ms, max {:.1} ms; skipped {}, reconfigured {}",
+            t.frame_ms.len(),
+            elapsed,
+            t.sizes_seen.len(),
+            first,
+            pct(0.5),
+            pct(0.95),
+            pct(1.0),
+            t.skipped,
+            t.reconfigured
+        );
+        self.resize_test = None;
+        self.exit_requested = true;
     }
 }
 
@@ -196,39 +134,15 @@ impl ApplicationHandler for App {
                 return;
             }
         };
-        let size = window.inner_size();
-        let surface = pollster::block_on(self.cx.create_surface(
-            window.clone(),
-            size.width.max(1),
-            size.height.max(1),
-            wgpu::PresentMode::AutoVsync,
-        ));
-        let surface = match surface {
-            Ok(s) => s,
-            Err(e) => {
-                eprintln!("could not create GPU surface: {e}");
-                event_loop.exit();
-                return;
+        match gpu::GpuWindow::new(&mut self.cx, window) {
+            Ok(g) => {
+                g.window.request_redraw();
+                self.gfx = Some(g);
             }
-        };
-        let dev = &self.cx.devices[surface.dev_id];
-        let info = self.cx.devices[surface.dev_id].adapter().get_info();
-        self.adapter = format!("{} ({:?})", info.name, info.backend);
-        let renderer = match renderer(&dev.device) {
-            Ok(r) => r,
             Err(e) => {
                 eprintln!("{e}");
                 event_loop.exit();
-                return;
             }
-        };
-        self.gfx = Some(Gfx {
-            window,
-            surface,
-            renderer,
-        });
-        if let Some(g) = &self.gfx {
-            g.window.request_redraw();
         }
     }
 
@@ -389,7 +303,6 @@ fn main() {
         image: scene::sample_image(),
         frame: 0,
         last_frame_ms: 0.0,
-        adapter: String::new(),
         resize_test: args
             .iter()
             .any(|a| a == "--resize-test")

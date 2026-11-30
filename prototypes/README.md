@@ -16,5 +16,5 @@ Rules:
 | F: Text input + IME | | Not started |
 | [G: Accessibility](./poc-g-accessibility/) | Can screen readers read and operate drawn controls? | Linux: automated AT-SPI check passes 12/12; Orca listening test pending. Windows/macOS: untested (no machines) |
 | [A: Window + GPU](./poc-a-window/) | Stable GPU surface with resize and scale on every OS? | Linux passes (Wayland + X11, 0 dropped frames). First frame ~1.2 s (shader compile). Windows/macOS: builds only |
-| F: Text input + IME | Can a drawn text field handle IME, selection, clipboard, undo? | In progress |
+| [F: Text input + IME](./poc-f-text-input/) | Can a drawn text field handle IME, selection, clipboard, undo? | Editing + IME event sequences + controlled-mode stress (no dropped chars) pass in tests; window runs on Linux. Real IME checklist pending |
 | B, C, H, I | Text, layout, OS surfaces, bundler | Not started |

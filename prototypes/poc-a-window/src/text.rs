@@ -24,6 +24,12 @@ pub struct Text {
     layouts: LayoutContext<Brush>,
 }
 
+impl Default for Text {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Text {
     pub fn new() -> Self {
         Self {
