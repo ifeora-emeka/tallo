@@ -1,0 +1,37 @@
+{
+  "name": "justify_center_row",
+  "description": "justifyContent center.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "flexDirection": "row",
+      "justifyContent": "center"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "width": 100
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      150,
+      0,
+      100,
+      300
+    ]
+  }
+}

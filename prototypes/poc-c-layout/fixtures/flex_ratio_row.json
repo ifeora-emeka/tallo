@@ -1,0 +1,48 @@
+{
+  "name": "flex_ratio_row",
+  "description": "flex 1 : 3 splits the row.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "flexDirection": "row"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "flex": 1
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "flex": 3
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      100,
+      300
+    ],
+    "b": [
+      100,
+      0,
+      300,
+      300
+    ]
+  }
+}

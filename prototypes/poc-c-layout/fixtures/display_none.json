@@ -1,0 +1,58 @@
+{
+  "name": "display_none",
+  "description": "display none removes a node from layout.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "height": 50
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "height": 50,
+          "display": "none"
+        }
+      },
+      {
+        "id": "c",
+        "style": {
+          "height": 50
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      400,
+      50
+    ],
+    "b": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "c": [
+      0,
+      50,
+      400,
+      50
+    ]
+  }
+}

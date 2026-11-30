@@ -1,0 +1,34 @@
+{
+  "name": "margin_all",
+  "description": "margin on a child.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "height": 50,
+          "margin": 10
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      10,
+      10,
+      380,
+      50
+    ]
+  }
+}

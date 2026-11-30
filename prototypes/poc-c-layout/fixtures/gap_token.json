@@ -1,0 +1,42 @@
+{
+  "name": "gap_token",
+  "description": "gap accepts theme tokens: md = 12.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "gap": "md"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "height": 50
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "height": 50
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "b": [
+      0,
+      62,
+      400,
+      50
+    ]
+  }
+}

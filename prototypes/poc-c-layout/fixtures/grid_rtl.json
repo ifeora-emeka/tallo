@@ -1,0 +1,53 @@
+{
+  "name": "grid_rtl",
+  "description": "Grid columns run right-to-left in RTL.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "display": "grid",
+      "columns": [
+        100,
+        100
+      ],
+      "direction": "rtl"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "height": 40
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "height": 40
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      300,
+      0,
+      100,
+      40
+    ],
+    "b": [
+      200,
+      0,
+      100,
+      40
+    ]
+  }
+}

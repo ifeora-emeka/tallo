@@ -1,0 +1,37 @@
+{
+  "name": "min_width_wins",
+  "description": "minWidth beats a smaller width.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "flexDirection": "row"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "width": 50,
+          "minWidth": 120
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      120,
+      300
+    ]
+  }
+}

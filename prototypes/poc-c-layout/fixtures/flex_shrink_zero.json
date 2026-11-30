@@ -1,0 +1,49 @@
+{
+  "name": "flex_shrink_zero",
+  "description": "flexShrink 0 keeps its size; the other shrinks.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "flexDirection": "row"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "width": 300,
+          "flexShrink": 0
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "width": 300
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      300,
+      300
+    ],
+    "b": [
+      300,
+      0,
+      100,
+      300
+    ]
+  }
+}

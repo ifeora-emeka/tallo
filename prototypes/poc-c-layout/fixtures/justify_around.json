@@ -1,0 +1,49 @@
+{
+  "name": "justify_around",
+  "description": "justifyContent around.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "flexDirection": "row",
+      "justifyContent": "around"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "width": 100
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "width": 100
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      50,
+      0,
+      100,
+      300
+    ],
+    "b": [
+      250,
+      0,
+      100,
+      300
+    ]
+  }
+}

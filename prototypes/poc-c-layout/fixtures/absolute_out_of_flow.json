@@ -1,0 +1,47 @@
+{
+  "name": "absolute_out_of_flow",
+  "description": "An absolute sibling doesn't take space in the flow.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "position": "absolute",
+          "width": 50,
+          "height": 50
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "height": 50
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      50,
+      50
+    ],
+    "b": [
+      0,
+      0,
+      400,
+      50
+    ]
+  }
+}

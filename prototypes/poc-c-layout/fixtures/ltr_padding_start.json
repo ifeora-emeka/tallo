@@ -1,0 +1,36 @@
+{
+  "name": "ltr_padding_start",
+  "description": "paddingStart is the left edge in LTR.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "paddingStart": 30
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "height": 50
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      30,
+      0,
+      370,
+      50
+    ]
+  }
+}

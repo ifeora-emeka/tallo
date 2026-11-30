@@ -1,0 +1,50 @@
+{
+  "name": "flex_basis",
+  "description": "flexBasis then grow: 100 + half of the remaining 200.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "flexDirection": "row"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "flexBasis": 100,
+          "flexGrow": 1
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "flexBasis": 100,
+          "flexGrow": 1
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      200,
+      300
+    ],
+    "b": [
+      200,
+      0,
+      200,
+      300
+    ]
+  }
+}

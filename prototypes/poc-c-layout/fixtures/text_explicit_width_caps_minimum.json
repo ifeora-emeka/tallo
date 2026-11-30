@@ -1,0 +1,37 @@
+{
+  "name": "text_explicit_width_caps_minimum",
+  "description": "An explicit width caps text's automatic minimum (CSS rule), so it can be narrower than a word.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "flexDirection": "row"
+    },
+    "children": [
+      {
+        "id": "t",
+        "style": {
+          "width": 50
+        },
+        "text": "superlongword"
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "t": [
+      0,
+      0,
+      50,
+      300
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "aspect_ratio",
+  "description": "aspectRatio derives height from width.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "alignItems": "start"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "width": 100,
+          "aspectRatio": 2
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      100,
+      50
+    ]
+  }
+}

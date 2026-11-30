@@ -1,0 +1,37 @@
+{
+  "name": "padding_physical_overrides_shorthand",
+  "description": "paddingLeft is more specific than padding.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "padding": 20,
+      "paddingLeft": 0
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "height": 50
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      20,
+      380,
+      50
+    ]
+  }
+}

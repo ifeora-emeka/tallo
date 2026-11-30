@@ -1,0 +1,45 @@
+{
+  "name": "flex_fills_column",
+  "description": "flex: 1 takes the remaining space.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "flex": 1
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "height": 100
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      400,
+      200
+    ],
+    "b": [
+      0,
+      200,
+      400,
+      100
+    ]
+  }
+}

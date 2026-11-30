@@ -1,0 +1,37 @@
+{
+  "name": "absolute_inset_fill",
+  "description": "inset 0 stretches an absolute child over its parent.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "padding": 20
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "position": "absolute",
+          "inset": 0
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      400,
+      300
+    ]
+  }
+}

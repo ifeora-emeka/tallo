@@ -1,0 +1,65 @@
+{
+  "name": "wrap_with_gap",
+  "description": "Wrapping respects row and column gaps.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "flexDirection": "row",
+      "flexWrap": "wrap",
+      "gap": 10
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "width": 150,
+          "height": 40
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "width": 150,
+          "height": 40
+        }
+      },
+      {
+        "id": "c",
+        "style": {
+          "width": 150,
+          "height": 40
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      150,
+      40
+    ],
+    "b": [
+      160,
+      0,
+      150,
+      40
+    ],
+    "c": [
+      0,
+      50,
+      150,
+      40
+    ]
+  }
+}

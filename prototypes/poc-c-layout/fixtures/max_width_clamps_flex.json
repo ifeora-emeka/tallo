@@ -1,0 +1,49 @@
+{
+  "name": "max_width_clamps_flex",
+  "description": "maxWidth caps a growing child; the rest goes to its sibling.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "flexDirection": "row"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "flex": 1,
+          "maxWidth": 100
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "flex": 1
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      100,
+      300
+    ],
+    "b": [
+      100,
+      0,
+      300,
+      300
+    ]
+  }
+}

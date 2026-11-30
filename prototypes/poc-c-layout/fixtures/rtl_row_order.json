@@ -1,0 +1,49 @@
+{
+  "name": "rtl_row_order",
+  "description": "In RTL, a row starts at the right.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "flexDirection": "row",
+      "direction": "rtl"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "width": 100
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "width": 100
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      300,
+      0,
+      100,
+      300
+    ],
+    "b": [
+      200,
+      0,
+      100,
+      300
+    ]
+  }
+}

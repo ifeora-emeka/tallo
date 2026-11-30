@@ -1,0 +1,36 @@
+{
+  "name": "padding_all",
+  "description": "padding insets children.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "padding": 20
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "height": 50
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      20,
+      20,
+      360,
+      50
+    ]
+  }
+}

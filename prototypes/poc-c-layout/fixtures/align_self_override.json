@@ -1,0 +1,52 @@
+{
+  "name": "align_self_override",
+  "description": "alignSelf overrides the container's alignItems.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "flexDirection": "row",
+      "alignItems": "start"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "width": 50,
+          "height": 50
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "width": 50,
+          "height": 50,
+          "alignSelf": "end"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      50,
+      50
+    ],
+    "b": [
+      50,
+      250,
+      50,
+      50
+    ]
+  }
+}

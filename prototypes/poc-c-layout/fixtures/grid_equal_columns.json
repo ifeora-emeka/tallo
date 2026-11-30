@@ -1,0 +1,74 @@
+{
+  "name": "grid_equal_columns",
+  "description": "Grid with 3 equal columns and gaps; rows pack at the top (alignContent start).",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "display": "grid",
+      "columns": 3,
+      "gap": 10
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "height": 40
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "height": 40
+        }
+      },
+      {
+        "id": "c",
+        "style": {
+          "height": 40
+        }
+      },
+      {
+        "id": "d",
+        "style": {
+          "height": 40
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      126.66666666666667,
+      40
+    ],
+    "b": [
+      136.66666666666669,
+      0,
+      126.66666666666667,
+      40
+    ],
+    "c": [
+      273.33333333333337,
+      0,
+      126.66666666666667,
+      40
+    ],
+    "d": [
+      0,
+      50,
+      126.66666666666667,
+      40
+    ]
+  }
+}

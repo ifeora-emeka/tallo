@@ -1,0 +1,45 @@
+{
+  "name": "default_column_stretch",
+  "description": "Default flexDirection is column; children stretch across.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "height": 50
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "height": 50
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      400,
+      50
+    ],
+    "b": [
+      0,
+      50,
+      400,
+      50
+    ]
+  }
+}

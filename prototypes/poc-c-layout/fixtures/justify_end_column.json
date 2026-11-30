@@ -1,0 +1,36 @@
+{
+  "name": "justify_end_column",
+  "description": "justifyContent end in a column.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "justifyContent": "end"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "height": 50
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      250,
+      400,
+      50
+    ]
+  }
+}

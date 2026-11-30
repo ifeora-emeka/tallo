@@ -1,0 +1,40 @@
+{
+  "name": "rtl_absolute_start",
+  "description": "Absolute start offset is measured from the right in RTL.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "direction": "rtl"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "position": "absolute",
+          "start": 10,
+          "top": 0,
+          "width": 50,
+          "height": 50
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      340,
+      0,
+      50,
+      50
+    ]
+  }
+}

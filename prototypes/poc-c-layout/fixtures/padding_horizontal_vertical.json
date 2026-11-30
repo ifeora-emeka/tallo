@@ -1,0 +1,37 @@
+{
+  "name": "padding_horizontal_vertical",
+  "description": "paddingHorizontal / paddingVertical shorthands.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "paddingHorizontal": 10,
+      "paddingVertical": 30
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "height": 50
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      10,
+      30,
+      380,
+      50
+    ]
+  }
+}

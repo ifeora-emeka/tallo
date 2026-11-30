@@ -1,0 +1,36 @@
+{
+  "name": "percent_padding",
+  "description": "Percentage padding resolves against the container width (as in CSS).",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "padding": "10%"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "height": 50
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      40,
+      40,
+      320,
+      50
+    ]
+  }
+}

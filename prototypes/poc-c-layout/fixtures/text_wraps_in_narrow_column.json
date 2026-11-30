@@ -1,0 +1,49 @@
+{
+  "name": "text_wraps_in_narrow_column",
+  "description": "Text wraps at spaces when the container is narrow.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "alignItems": "start"
+    },
+    "children": [
+      {
+        "id": "box",
+        "style": {
+          "width": 100,
+          "alignItems": "start"
+        },
+        "children": [
+          {
+            "id": "t",
+            "text": "hello world foo"
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "box": [
+      0,
+      0,
+      100,
+      32
+    ],
+    "t": [
+      0,
+      0,
+      88,
+      32
+    ]
+  }
+}

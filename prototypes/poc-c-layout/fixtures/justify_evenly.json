@@ -1,0 +1,49 @@
+{
+  "name": "justify_evenly",
+  "description": "justifyContent evenly.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "flexDirection": "row",
+      "justifyContent": "evenly"
+    },
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "width": 100
+        }
+      },
+      {
+        "id": "b",
+        "style": {
+          "width": 100
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      66.66666666666667,
+      0,
+      100,
+      300
+    ],
+    "b": [
+      233.33333333333334,
+      0,
+      100,
+      300
+    ]
+  }
+}

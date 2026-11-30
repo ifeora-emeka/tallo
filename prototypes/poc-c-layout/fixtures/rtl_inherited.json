@@ -1,0 +1,63 @@
+{
+  "name": "rtl_inherited",
+  "description": "direction inherits: a nested row in an RTL root starts at the right.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "direction": "rtl"
+    },
+    "children": [
+      {
+        "id": "row",
+        "style": {
+          "flexDirection": "row",
+          "height": 20
+        },
+        "children": [
+          {
+            "id": "a",
+            "style": {
+              "width": 100
+            }
+          },
+          {
+            "id": "b",
+            "style": {
+              "width": 100
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "row": [
+      0,
+      0,
+      400,
+      20
+    ],
+    "a": [
+      300,
+      0,
+      100,
+      20
+    ],
+    "b": [
+      200,
+      0,
+      100,
+      20
+    ]
+  }
+}

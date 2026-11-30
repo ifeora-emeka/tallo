@@ -1,0 +1,62 @@
+{
+  "name": "text_min_content_auto",
+  "description": "Only text has an automatic minimum: in an overfull 100-wide row the long word keeps its 104 lp and the box shrinks to 0.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "alignItems": "start"
+    },
+    "children": [
+      {
+        "id": "row",
+        "style": {
+          "flexDirection": "row",
+          "width": 100,
+          "height": 40
+        },
+        "children": [
+          {
+            "id": "t",
+            "text": "superlongword"
+          },
+          {
+            "id": "box",
+            "style": {
+              "width": 100
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "row": [
+      0,
+      0,
+      100,
+      40
+    ],
+    "t": [
+      0,
+      0,
+      104,
+      40
+    ],
+    "box": [
+      104,
+      0,
+      0,
+      40
+    ]
+  }
+}

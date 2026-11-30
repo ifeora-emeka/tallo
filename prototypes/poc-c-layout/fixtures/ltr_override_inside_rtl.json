@@ -1,0 +1,46 @@
+{
+  "name": "ltr_override_inside_rtl",
+  "description": "A child can switch back to LTR.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "direction": "rtl"
+    },
+    "children": [
+      {
+        "id": "row",
+        "style": {
+          "flexDirection": "row",
+          "height": 20,
+          "direction": "ltr"
+        },
+        "children": [
+          {
+            "id": "a",
+            "style": {
+              "width": 100
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      100,
+      20
+    ]
+  }
+}

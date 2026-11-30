@@ -1,0 +1,64 @@
+{
+  "name": "nested_row_in_padded_column",
+  "description": "Nesting: padded column → row with gap → two flex children.",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "style": {
+      "padding": 10
+    },
+    "children": [
+      {
+        "id": "row",
+        "style": {
+          "flexDirection": "row",
+          "gap": 10,
+          "height": 100
+        },
+        "children": [
+          {
+            "id": "a",
+            "style": {
+              "flex": 1
+            }
+          },
+          {
+            "id": "b",
+            "style": {
+              "flex": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "row": [
+      10,
+      10,
+      380,
+      100
+    ],
+    "a": [
+      10,
+      10,
+      185,
+      100
+    ],
+    "b": [
+      205,
+      10,
+      185,
+      100
+    ]
+  }
+}

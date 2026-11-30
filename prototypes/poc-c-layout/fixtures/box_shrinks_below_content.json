@@ -1,0 +1,33 @@
+{
+  "name": "box_shrinks_below_content",
+  "description": "Containers have no automatic minimum: a 500-tall child shrinks to fit (Tallo differs from CSS).",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "tree": {
+    "id": "root",
+    "children": [
+      {
+        "id": "a",
+        "style": {
+          "height": 500
+        }
+      }
+    ]
+  },
+  "expected": {
+    "root": [
+      0,
+      0,
+      400,
+      300
+    ],
+    "a": [
+      0,
+      0,
+      400,
+      300
+    ]
+  }
+}
