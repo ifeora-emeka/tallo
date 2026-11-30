@@ -1,0 +1,30 @@
+name: Platform report
+description: OS-specific behaviour (IME, accessibility, windowing, packaging, GPU).
+labels: ["platform", "needs-triage"]
+body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: Platform
+      options: [Windows, macOS, Linux (Wayland), Linux (X11)]
+    validations:
+      required: true
+  - type: input
+    id: details
+    attributes:
+      label: OS version, architecture, GPU, desktop environment/compositor
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Windowing, Rendering/GPU, Text/fonts, IME/text input, Accessibility/screen reader, Menus/dialogs, Packaging/signing, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what does the platform convention expect?
+    validations:
+      required: true

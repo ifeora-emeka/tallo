@@ -1,0 +1,42 @@
+# cargo-deny: licences, advisories, sources and layering bans (ARCHITECTURE §6.3, §17 P1).
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "BSL-1.0",
+  "CC0-1.0",
+  "MPL-2.0",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Platform crates may only be reached through the backend crate that wraps them.
+deny = [
+  { crate = "winit", wrappers = ["tallo-desktop", "tallo-render"] },
+  { crate = "muda", wrappers = ["tallo-desktop"] },
+  { crate = "rfd", wrappers = ["tallo-desktop"] },
+  { crate = "arboard", wrappers = ["tallo-desktop"] },
+  { crate = "tray-icon", wrappers = ["tallo-desktop"] },
+  { crate = "wgpu", wrappers = ["tallo-render"] },
+  { crate = "vello", wrappers = ["tallo-render"] },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

@@ -1,0 +1,11 @@
+# release-plz manages crate versions and changelogs. Configured but not
+# wired to a workflow yet: no releases before Developer Preview (ROADMAP §5).
+[workspace]
+changelog_update = true
+git_release_enable = false
+publish = false
+semver_check = true
+
+[[package]]
+name = "xtask"
+release = false
