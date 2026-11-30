@@ -1,0 +1,15 @@
+[package]
+name = "poc-e-react"
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+default = ["quickjs"]
+quickjs = ["poc-d-js-engine/quickjs"]
+v8 = ["poc-d-js-engine/v8"]
+
+[dependencies]
+poc-d-js-engine = { path = "../poc-d-js-engine", default-features = false }
+memory-stats = "1"

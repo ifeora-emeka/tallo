@@ -1,0 +1,16 @@
+{
+  "name": "poc-e-react",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "bundle": "node build.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-reconciler": "0.34.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -34,6 +34,27 @@ Release builds, 3 runs each; representative run shown.
 
 Batch size: 565 KiB for 20,001 nodes (about 29 bytes per node, text included).
 
+## Follow-up: optimised encoder (same wire format)
+
+`buildTreeFast` writes into a reused module-level buffer with manual little-endian writes, an ASCII fast path and no per-byte method calls.
+
+| Engine | Encode 10k rows: naive | Optimised |
+|---|---|---|
+| QuickJS-ng | ~300 ms | **115–122 ms** |
+| V8 (JIT) | ~18 ms | 12–19 ms |
+| V8 `--jitless` | ~148 ms | 71–72 ms |
+
+The encoder recovered about 2.5× on QuickJS, but the gap is real: QuickJS-ng is still about 9× slower than V8 with JIT, and about 1.7× slower than V8 without JIT. POC E uses this encoder.
+
+## Follow-up: debugging (pass condition)
+
+- **V8: passes (in-process).** [`tests/v8_inspector.rs`](./tests/v8_inspector.rs) drives V8's inspector over the Chrome DevTools Protocol. It enables the debugger, sets a breakpoint by URL and line, runs a script, and asserts V8 pauses inside `add()` on the right line with `hitBreakpoints`, then resumes and the script completes. Still to do: the WebSocket transport (`/json/list` + a WebSocket server) so Chrome DevTools can connect interactively. That's well-trodden (Deno does exactly this), but it hasn't been demonstrated here yet.
+- **QuickJS-ng: fails.** Version 0.18, as bundled by rquickjs 0.15, has no debugger. Its parser says `/* currently no debugger, so just skip the keyword */`, and the only hook is an interrupt handler. Breakpoints would mean adopting a fork or writing a debugger, which is a large unplanned project.
+
+## Hermes: dropped
+
+There's no maintained Rust embedding for Hermes; using it would need a C++/CMake build and our own FFI shim. QuickJS-ng already covers the "small bytecode interpreter that works on iOS" role in this comparison, and V8 `--jitless` covers "V8 under iOS rules". Dropping Hermes doesn't block the project: two engines already work end to end. Revisit it only if both fail the mobile feasibility stage (ROADMAP §15).
+
 ## Early reading (not a decision)
 
 - **The bridge itself is cheap.** Decode, validation and a cross-thread hop cost about 9 ms for 20k nodes on every engine, and an event round trip is about 1 µs. Bridge design isn't the bottleneck; JS execution speed is.
@@ -41,11 +62,13 @@ Batch size: 565 KiB for 20,001 nodes (about 29 bytes per node, text included).
 - **Size and footprint favour QuickJS by a lot:** a 1.7 MB vs 48 MB binary, and 1.3 vs 11 MiB at boot. A 48 MB runtime undermines the "small download" promise (VISION §7.3), though it's still well below Electron.
 - **The encoder is naive.** It writes byte by byte through method calls. A real encoder (bulk `TextEncoder`-style string writes, a preallocated buffer, fewer calls) could narrow the QuickJS gap a lot. Measure that before ruling QuickJS out.
 
-## Not yet measured (blocks ADR-0009)
+## Status of open items
 
+- [x] Optimised encoder (above).
+- [x] Debugging: V8 passes in-process; QuickJS-ng has no debugger (above).
+- [x] Hermes: dropped, with reason (above).
+- [x] Startup with a real React bundle: see [POC E](../poc-e-react/). Boot + eval of the 151 KB production bundle is about 45–65 ms on every engine.
 - [ ] macOS and Windows numbers: run the **Prototypes** workflow, then confirm on reference hardware.
-- [ ] **Hermes:** no maintained Rust embedding crate was found; it needs a C++/CMake build. Decide whether to build a minimal FFI shim or drop it with a recorded reason.
-- [ ] **DevTools debugging:** V8 inspector over CDP and QuickJS-ng's debugger options. This is part of the pass condition.
-- [ ] Startup with a real React + reconciler bundle, plus bytecode/snapshot loading (V8 snapshots, QuickJS bytecode). Shared with POC E.
-- [ ] Optimised encoder and zero-copy transfer (`ArrayBuffer` backed by Rust memory).
-- [ ] Memory under GC pressure, and binary size after linking the full runtime.
+- [ ] Chrome DevTools connecting interactively over WebSocket (V8).
+- [ ] Bytecode/snapshot loading (V8 startup snapshots, QuickJS bytecode) to cut the ~45 ms bundle eval.
+- [ ] Zero-copy transfer (`ArrayBuffer` backed by Rust memory); memory under GC pressure; size of the full runtime binary.

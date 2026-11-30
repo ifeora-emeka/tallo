@@ -435,6 +435,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "poc-e-react"
+version = "0.0.0"
+dependencies = [
+ "memory-stats",
+ "poc-d-js-engine",
+]
+
+[[package]]
 name = "potential_utf"
 version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"

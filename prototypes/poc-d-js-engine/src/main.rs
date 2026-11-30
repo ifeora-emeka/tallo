@@ -5,19 +5,16 @@
 //! "main thread" over a channel, where Rust decodes and validates them. Rust then
 //! delivers press events back into JS handlers. Throwaway code, not product code.
 
-mod engine;
-mod protocol;
-#[cfg(feature = "quickjs")]
-mod quickjs;
-#[cfg(feature = "v8")]
-mod v8_engine;
-
 use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use engine::{Engine, take_batches};
-use protocol::Tree;
+use poc_d_js_engine::engine::{BRIDGE_JS, Engine, take_batches};
+use poc_d_js_engine::protocol::Tree;
+#[cfg(feature = "quickjs")]
+use poc_d_js_engine::quickjs;
+#[cfg(feature = "v8")]
+use poc_d_js_engine::v8_engine;
 
 const ROWS: u32 = 10_000;
 const RUNS: usize = 7;
@@ -28,6 +25,7 @@ struct Report {
     boot: Duration,
     rss_after_boot: Option<usize>,
     encode: Duration,
+    encode_fast: Duration,
     transfer_decode: Duration,
     batch_bytes: usize,
     nodes: usize,
@@ -51,18 +49,24 @@ fn bench<E: Engine>() -> Result<Report, String> {
     // JS thread: owns the engine for its whole life, like tallo-js will.
     let js = thread::spawn(move || -> Result<_, String> {
         let t = Instant::now();
-        let mut engine = E::boot()?;
+        let mut engine = E::boot(&[("bridge.js", BRIDGE_JS)])?;
         let boot = t.elapsed();
         let rss_after_boot = rss();
 
         let mut encode = Vec::with_capacity(RUNS);
-        for _ in 0..RUNS {
-            let t = Instant::now();
-            engine.build_tree(ROWS)?;
-            let batches = take_batches();
-            encode.push(t.elapsed());
-            for b in batches {
-                tx.send((b, Instant::now())).map_err(|e| e.to_string())?;
+        let mut encode_fast = Vec::with_capacity(RUNS);
+        for (func, times) in [
+            ("buildTree", &mut encode),
+            ("buildTreeFast", &mut encode_fast),
+        ] {
+            for _ in 0..RUNS {
+                let t = Instant::now();
+                engine.call(func, &[ROWS])?;
+                let batches = take_batches();
+                times.push(t.elapsed());
+                for b in batches {
+                    tx.send((b, Instant::now())).map_err(|e| e.to_string())?;
+                }
             }
         }
         drop(tx);
@@ -71,7 +75,7 @@ fn bench<E: Engine>() -> Result<Report, String> {
         let t = Instant::now();
         let mut count = 0;
         for i in 0..EVENTS {
-            count = engine.dispatch(2 + 2 * (i % ROWS), 1)?;
+            count = engine.call("__tallo_dispatch", &[2 + 2 * (i % ROWS), 1])?;
         }
         let events = t.elapsed();
         if count != EVENTS {
@@ -80,7 +84,14 @@ fn bench<E: Engine>() -> Result<Report, String> {
                 E::NAME
             ));
         }
-        Ok((boot, rss_after_boot, median(encode), events, rss()))
+        Ok((
+            boot,
+            rss_after_boot,
+            median(encode),
+            median(encode_fast),
+            events,
+            rss(),
+        ))
     });
 
     // Main thread: receive and apply each commit to a fresh tree.
@@ -102,7 +113,7 @@ fn bench<E: Engine>() -> Result<Report, String> {
         batch_bytes = bytes.len();
         nodes = tree.len();
     }
-    let (boot, rss_after_boot, encode, events, rss_end) =
+    let (boot, rss_after_boot, encode, encode_fast, events, rss_end) =
         js.join().map_err(|_| "JS thread panicked".to_string())??;
 
     let delta = |after: Option<usize>| Some(after?.saturating_sub(rss_before?));
@@ -111,6 +122,7 @@ fn bench<E: Engine>() -> Result<Report, String> {
         boot,
         rss_after_boot: delta(rss_after_boot),
         encode,
+        encode_fast,
         transfer_decode: median(decode),
         batch_bytes,
         nodes,
@@ -148,11 +160,12 @@ fn main() {
     for r in reports {
         match r {
             Ok(r) => println!(
-                "| {} | {} | {} | {} | {} | {:.0} KiB | {} | {:.2} µs | {} |",
+                "| {} | {} | {} | {} | {} | {} | {:.0} KiB | {} | {:.2} µs | {} |",
                 r.engine,
                 ms(r.boot),
                 mib(r.rss_after_boot),
                 ms(r.encode),
+                ms(r.encode_fast),
                 ms(r.transfer_decode),
                 r.batch_bytes as f64 / 1024.0,
                 r.nodes,

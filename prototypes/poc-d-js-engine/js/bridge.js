@@ -72,3 +72,67 @@ function __tallo_dispatch(nodeId, type) {
   if (h !== undefined && type === 1) h();
   return pressCount;
 }
+
+// ---- Optimised encoder (POC D follow-up): same wire format, written for interpreters. ----
+// Module-level buffer and cursor, manual little-endian writes, no per-byte method calls,
+// ASCII fast path for strings, buffer reused across commits.
+var fbuf = new Uint8Array(1 << 20);
+var fpos = 0;
+
+function fgrow(n) {
+  if (fpos + n <= fbuf.length) return;
+  var cap = fbuf.length * 2;
+  while (cap < fpos + n) cap *= 2;
+  var next = new Uint8Array(cap);
+  next.set(fbuf.subarray(0, fpos));
+  fbuf = next;
+}
+function fu32(v) {
+  fbuf[fpos] = v & 255; fbuf[fpos + 1] = (v >>> 8) & 255;
+  fbuf[fpos + 2] = (v >>> 16) & 255; fbuf[fpos + 3] = v >>> 24;
+  fpos += 4;
+}
+function fstr(s) {
+  var n = s.length;
+  fgrow(4 + n * 3);
+  var lenAt = fpos;
+  fpos += 4;
+  var p = fpos, b = fbuf;
+  for (var i = 0; i < n; i++) {
+    var c = s.charCodeAt(i);
+    if (c < 0x80) { b[p++] = c; continue; }
+    if (c >= 0xd800 && c < 0xdc00 && i + 1 < n) {
+      var d = s.charCodeAt(i + 1);
+      if (d >= 0xdc00 && d < 0xe000) {
+        c = 0x10000 + ((c - 0xd800) << 10) + (d - 0xdc00); i++;
+        b[p++] = 0xf0 | (c >> 18); b[p++] = 0x80 | ((c >> 12) & 63);
+        b[p++] = 0x80 | ((c >> 6) & 63); b[p++] = 0x80 | (c & 63);
+        continue;
+      }
+    }
+    if (c < 0x800) { b[p++] = 0xc0 | (c >> 6); b[p++] = 0x80 | (c & 63); }
+    else { b[p++] = 0xe0 | (c >> 12); b[p++] = 0x80 | ((c >> 6) & 63); b[p++] = 0x80 | (c & 63); }
+  }
+  var len = p - fpos;
+  fpos = lenAt; fu32(len); fpos = p;
+}
+
+function buildTreeFast(rows) {
+  fpos = 0;
+  var root = nextId++;
+  fgrow(6); fbuf[fpos++] = OP_CREATE; fu32(root); fbuf[fpos++] = HOST_ROOT;
+  for (var i = 0; i < rows; i++) {
+    var row = nextId++, text = nextId++;
+    fgrow(32);
+    fbuf[fpos++] = OP_CREATE; fu32(row); fbuf[fpos++] = HOST_BOX;
+    fbuf[fpos++] = OP_CREATE_TEXT; fu32(text);
+    fstr("Row " + i + " · élément ✓");
+    fgrow(18);
+    fbuf[fpos++] = OP_APPEND_CHILD; fu32(row); fu32(text);
+    fbuf[fpos++] = OP_APPEND_CHILD; fu32(root); fu32(row);
+    handlers.set(row, function () { pressCount++; });
+  }
+  fgrow(5); fbuf[fpos++] = OP_COMMIT; fu32(++commitId);
+  __tallo_commit(fbuf.buffer.slice(0, fpos));
+  return root;
+}

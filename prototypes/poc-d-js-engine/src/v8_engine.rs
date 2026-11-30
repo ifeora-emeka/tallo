@@ -1,6 +1,6 @@
 use std::sync::Once;
 
-use crate::engine::{BRIDGE_JS, Engine, push_batch};
+use crate::engine::{Engine, push_batch, push_log};
 
 static INIT: Once = Once::new();
 
@@ -10,24 +10,119 @@ pub struct V8 {
     isolate: v8::OwnedIsolate,
 }
 
-fn commit(
-    scope: &mut v8::PinScope,
-    args: v8::FunctionCallbackArguments,
-    _rv: v8::ReturnValue<v8::Value>,
-) {
-    let arg = args.get(0);
-    if let Ok(buf) = v8::Local::<v8::ArrayBuffer>::try_from(arg) {
-        let store = buf.get_backing_store();
-        push_batch(store.iter().map(std::cell::Cell::get).collect());
-    } else {
-        let msg = v8::String::new(scope, "__tallo_commit expects an ArrayBuffer").unwrap();
+fn throw(scope: &mut v8::PinScope, msg: &str) {
+    if let Some(msg) = v8::String::new(scope, msg) {
         let exc = v8::Exception::type_error(scope, msg);
         scope.throw_exception(exc);
     }
 }
 
-impl V8 {
-    fn call_global(&mut self, name: &str, args: &[u32]) -> Result<u32, String> {
+fn commit(
+    scope: &mut v8::PinScope,
+    args: v8::FunctionCallbackArguments,
+    _rv: v8::ReturnValue<v8::Value>,
+) {
+    match v8::Local::<v8::ArrayBuffer>::try_from(args.get(0)) {
+        Ok(buf) => {
+            let store = buf.get_backing_store();
+            push_batch(store.iter().map(std::cell::Cell::get).collect());
+        }
+        Err(_) => throw(scope, "__tallo_commit expects an ArrayBuffer"),
+    }
+}
+
+fn log(
+    scope: &mut v8::PinScope,
+    args: v8::FunctionCallbackArguments,
+    _rv: v8::ReturnValue<v8::Value>,
+) {
+    let level = args.get(0).uint32_value(scope).unwrap_or(1);
+    let msg = args.get(1).to_rust_string_lossy(scope);
+    push_log(level, msg);
+}
+
+fn install(
+    scope: &mut v8::PinScope,
+    global: v8::Local<v8::Object>,
+    name: &str,
+    f: impl v8::MapFnTo<v8::FunctionCallback>,
+) -> Result<(), String> {
+    let key = v8::String::new(scope, name).ok_or("v8: string alloc")?;
+    let f = v8::Function::new(scope, f).ok_or("v8: function alloc")?;
+    global.set(scope, key.into(), f.into());
+    Ok(())
+}
+
+/// Formats the pending exception of a TryCatch scope (a macro, because the scope type is unnameable).
+macro_rules! caught {
+    ($tc:ident, $what:expr) => {{
+        let msg = $tc
+            .message()
+            .map(|m| m.get($tc).to_rust_string_lossy($tc))
+            .unwrap_or_else(|| "unknown error".into());
+        let stack = $tc
+            .stack_trace()
+            .map(|s| s.to_rust_string_lossy($tc))
+            .unwrap_or_default();
+        format!("v8: {}: {msg}\n{stack}", $what)
+    }};
+}
+
+impl Engine for V8 {
+    const NAME: &'static str = "V8 (v8 crate 152; flags from POC_V8_FLAGS)";
+
+    fn boot(scripts: &[(&str, &str)]) -> Result<Self, String> {
+        INIT.call_once(|| {
+            // e.g. POC_V8_FLAGS=--jitless approximates iOS, where JIT is not allowed.
+            if let Ok(flags) = std::env::var("POC_V8_FLAGS") {
+                v8::V8::set_flags_from_string(&flags);
+            }
+            let platform = v8::new_default_platform(0, false).make_shared();
+            v8::V8::initialize_platform(platform);
+            v8::V8::initialize();
+        });
+        let mut isolate = v8::Isolate::new(v8::CreateParams::default());
+        isolate.set_microtasks_policy(v8::MicrotasksPolicy::Explicit);
+        let global = {
+            v8::scope!(let handle_scope, &mut isolate);
+            let context = v8::Context::new(handle_scope, Default::default());
+            let scope = &mut v8::ContextScope::new(handle_scope, context);
+            let g = context.global(scope);
+            install(scope, g, "__tallo_commit", commit)?;
+            install(scope, g, "__tallo_log", log)?;
+            for (name, src) in scripts {
+                v8::tc_scope!(let tc, scope);
+                let src = v8::String::new(tc, src).ok_or("v8: source alloc")?;
+                let origin_name = v8::String::new(tc, name).ok_or("v8: string alloc")?;
+                let origin = v8::ScriptOrigin::new(
+                    tc,
+                    origin_name.into(),
+                    0,
+                    0,
+                    false,
+                    0,
+                    None,
+                    false,
+                    false,
+                    false,
+                    None,
+                );
+                let Some(script) = v8::Script::compile(tc, src, Some(&origin)) else {
+                    return Err(caught!(tc, format!("compiling {name}")));
+                };
+                if script.run(tc).is_none() {
+                    return Err(caught!(tc, format!("evaluating {name}")));
+                }
+            }
+            v8::Global::new(scope, context)
+        };
+        Ok(Self {
+            context: Some(global),
+            isolate,
+        })
+    }
+
+    fn call(&mut self, name: &str, args: &[u32]) -> Result<u32, String> {
         let context = self.context.as_ref().ok_or("v8: no context")?;
         v8::scope!(let handle_scope, &mut self.isolate);
         let context = v8::Local::new(handle_scope, context);
@@ -44,51 +139,16 @@ impl V8 {
             .map(|&a| v8::Integer::new_from_unsigned(scope, a).into())
             .collect();
         let recv = v8::undefined(scope).into();
-        let out = f
-            .call(scope, recv, &argv)
-            .ok_or_else(|| format!("v8: {name} threw"))?;
-        Ok(out.uint32_value(scope).unwrap_or(0))
-    }
-}
-
-impl Engine for V8 {
-    const NAME: &'static str = "V8 (v8 crate 152; flags from POC_V8_FLAGS)";
-
-    fn boot() -> Result<Self, String> {
-        INIT.call_once(|| {
-            // e.g. POC_V8_FLAGS=--jitless approximates iOS, where JIT is not allowed.
-            if let Ok(flags) = std::env::var("POC_V8_FLAGS") {
-                v8::V8::set_flags_from_string(&flags);
-            }
-            let platform = v8::new_default_platform(0, false).make_shared();
-            v8::V8::initialize_platform(platform);
-            v8::V8::initialize();
-        });
-        let mut isolate = v8::Isolate::new(v8::CreateParams::default());
-        let global = {
-            v8::scope!(let handle_scope, &mut isolate);
-            let context = v8::Context::new(handle_scope, Default::default());
-            let scope = &mut v8::ContextScope::new(handle_scope, context);
-            let name = v8::String::new(scope, "__tallo_commit").ok_or("v8: string alloc")?;
-            let f = v8::Function::new(scope, commit).ok_or("v8: function alloc")?;
-            context.global(scope).set(scope, name.into(), f.into());
-            let src = v8::String::new(scope, BRIDGE_JS).ok_or("v8: source alloc")?;
-            let script = v8::Script::compile(scope, src, None).ok_or("v8: compile failed")?;
-            script.run(scope).ok_or("v8: bridge script threw")?;
-            v8::Global::new(scope, context)
+        v8::tc_scope!(let tc, scope);
+        let Some(out) = f.call(tc, recv, &argv) else {
+            return Err(caught!(tc, format!("{name} threw")));
         };
-        Ok(Self {
-            context: Some(global),
-            isolate,
-        })
+        Ok(out.uint32_value(tc).unwrap_or(0))
     }
 
-    fn build_tree(&mut self, rows: u32) -> Result<(), String> {
-        self.call_global("buildTree", &[rows]).map(|_| ())
-    }
-
-    fn dispatch(&mut self, node_id: u32, event_type: u32) -> Result<u32, String> {
-        self.call_global("__tallo_dispatch", &[node_id, event_type])
+    fn run_jobs(&mut self) -> Result<(), String> {
+        self.isolate.perform_microtask_checkpoint();
+        Ok(())
     }
 }
 

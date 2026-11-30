@@ -1,8 +1,11 @@
 name: Prototypes
 
-# Stage 0 POCs: run manually or when prototypes change. Not a required check.
+# Stage 0 POCs on all three OSes. Not a required check; results land in the job summary.
 on:
   workflow_dispatch:
+  push:
+    branches: [dev]
+    paths: ["prototypes/**", ".github/workflows/prototypes.yml"]
   pull_request:
     paths: ["prototypes/**", ".github/workflows/prototypes.yml"]
 
@@ -10,8 +13,8 @@ permissions:
   contents: read
 
 jobs:
-  poc-d:
-    name: poc-d ${{ matrix.engine }} (${{ matrix.os }})
+  poc:
+    name: poc-d+e ${{ matrix.engine }} (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -22,25 +25,41 @@ jobs:
       run:
         shell: bash
         working-directory: prototypes
+    env:
+      POC_V8_FLAGS: ${{ matrix.engine == 'v8-jitless' && '--jitless' || '' }}
     steps:
       - uses: actions/checkout@v5
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: prototypes
           key: ${{ matrix.engine }}
-      - name: Test decoder
-        run: cargo test --release
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - name: Bundle POC E app
+        working-directory: prototypes/poc-e-react
+        run: pnpm install --frozen-lockfile && pnpm bundle
+      - name: Feature
+        run: |
+          feature=${{ matrix.engine }}; echo "FEATURE=${feature%-jitless}" >> "$GITHUB_ENV"
+      - name: Tests (decoder; V8 inspector breakpoint on v8)
+        run: cargo test --release --workspace --no-default-features --features "$FEATURE"
       - name: Build
+        run: cargo build --release --workspace --no-default-features --features "$FEATURE"
+      - name: Run POC D and POC E
         run: |
-          feature=${{ matrix.engine }}; feature=${feature%-jitless}
-          cargo build --release --no-default-features --features "$feature"
-      - name: Run
-        env:
-          POC_V8_FLAGS: ${{ matrix.engine == 'v8-jitless' && '--jitless' || '' }}
-        run: |
-          bin=target/release/poc-d-js-engine; [ -f "$bin.exe" ] && bin="$bin.exe"
+          exe=""; [ -f target/release/poc-d-js-engine.exe ] && exe=".exe"
           {
-            echo "### POC D: ${{ matrix.engine }} on ${{ matrix.os }}"
-            for i in 1 2 3; do ./"$bin"; echo; done
-            echo "Binary size: $(wc -c < "$bin") bytes"
-          } | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "### ${{ matrix.engine }} on ${{ matrix.os }}"
+            echo "#### POC D"
+            for i in 1 2 3; do ./target/release/poc-d-js-engine$exe; echo; done
+            echo "Binary size: $(wc -c < target/release/poc-d-js-engine$exe) bytes"
+            echo "#### POC E (1,000 rows)"
+            ./target/release/poc-e-react$exe --rows 1000
+            echo
+            echo "#### POC E (10,000 rows)"
+            ./target/release/poc-e-react$exe --rows 10000
+          } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
