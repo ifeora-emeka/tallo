@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed: Linux data only; awaiting macOS/Windows CI and the Chrome DevTools WebSocket check |
+| **Status** | Proposed: measured on Windows, macOS and Linux CI runners plus a Linux laptop; awaiting reference hardware and the Chrome DevTools WebSocket check |
 | **Date** | 2026-11-30 |
 | **Deciders** | @ifeora-emeka |
 | **Stage 0 POC** | [prototypes/poc-d-js-engine](../../prototypes/poc-d-js-engine/), [prototypes/poc-e-react](../../prototypes/poc-e-react/) |
@@ -23,6 +23,16 @@ The engine runs all app JS on a dedicated thread (ARCHITECTURE §4.1). The crite
 | DevTools breakpoints | **No debugger** | **Yes** (CDP inspector, tested in-process) | — |
 | iOS (no JIT) | Interpreter by design | `--jitless` mode, ~2× slower than JIT | — |
 | Embedding | Good, small C | Good, mature (Deno) | No maintained Rust crate; dropped |
+
+### Cross-OS check (CI runners, 1,000-row re-render)
+
+| | macOS | Linux | Windows |
+|---|---|---|---|
+| QuickJS-ng | 17 ms | 35 ms | 37 ms |
+| V8 (JIT) | 2.7 ms | 2.8 ms | 3.1 ms |
+| V8 `--jitless` | 10 ms | 8 ms | 9 ms |
+
+The ranking is identical on all three OSes ([run 46419182730](https://github.com/ifeora-emeka/tallo/actions/runs/46419182730)). The V8 binary is 48.3 MB on Linux and 43.9 MB on Windows.
 
 ## Decision (proposed)
 

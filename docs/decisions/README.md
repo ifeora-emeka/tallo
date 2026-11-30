@@ -5,14 +5,14 @@ Each foundational choice gets an ADR that lists the alternatives considered and 
 | ADR | Decision | Status |
 |---|---|---|
 | [0001](./0001-licence.md) | Licence: MIT OR Apache-2.0, DCO | Accepted |
-| [0002](./0002-react-integration.md) | React integration: `react-reconciler` mutation mode | Proposed (POC E passes on Linux) |
+| [0002](./0002-react-integration.md) | React integration: `react-reconciler` mutation mode | Proposed (POC E passes on all 3 OSes) |
 | 0003 | Control rendering: framework-drawn controls, native OS surfaces | Pending Stage 0 POCs A, G |
 | 0004 | Windowing: `winit` | Pending Stage 0 POC A |
 | 0005 | GPU / 2D rendering: `wgpu` + `vello`, CPU fallback | Pending Stage 0 POC A |
 | 0006 | Layout: `taffy` | Pending Stage 0 POC C |
 | 0007 | Text: `parley` + `fontique` | Pending Stage 0 POC B |
 | 0008 | Accessibility: `accesskit` | Pending Stage 0 POC G |
-| [0009](./0009-js-engine.md) | JS engine: V8 for desktop v1 (Hermes dropped) | Proposed (Linux data) |
+| [0009](./0009-js-engine.md) | JS engine: V8 for desktop v1 (Hermes dropped) | Proposed (3-OS CI data) |
 | 0010 | Bridge protocol: binary batched command buffer | Pending Stage 0 POC D |
 | 0011 | Threading: main + JS thread + workers | Pending Stage 0 POC D |
 | 0012 | Bundler: Rolldown / esbuild / Rspack | Pending Stage 0 POC I |

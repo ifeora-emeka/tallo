@@ -68,7 +68,8 @@ There's no maintained Rust embedding for Hermes; using it would need a C++/CMake
 - [x] Debugging: V8 passes in-process; QuickJS-ng has no debugger (above).
 - [x] Hermes: dropped, with reason (above).
 - [x] Startup with a real React bundle: see [POC E](../poc-e-react/). Boot + eval of the 151 KB production bundle is about 45–65 ms on every engine.
-- [ ] macOS and Windows numbers: run the **Prototypes** workflow, then confirm on reference hardware.
+- [x] macOS and Windows: all tests pass on the three OS runners ([run 46419182730](https://github.com/ifeora-emeka/tallo/actions/runs/46419182730)); numbers are in the POC E README.
+- [ ] Reference-hardware numbers (one machine per OS).
 - [ ] Chrome DevTools connecting interactively over WebSocket (V8).
 - [ ] Bytecode/snapshot loading (V8 startup snapshots, QuickJS bytecode) to cut the ~45 ms bundle eval.
 - [ ] Zero-copy transfer (`ArrayBuffer` backed by Rust memory); memory under GC pressure; size of the full runtime binary.

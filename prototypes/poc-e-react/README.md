@@ -3,7 +3,7 @@
 **Question (ROADMAP §3.2):** does `react-reconciler` in mutation mode drive our tree with hooks, context, keys and StrictMode?
 **Pass condition:** counter, keyed list reorder and context theme switch all work.
 
-**Result on Linux x86_64: passes on QuickJS-ng, V8 and V8 `--jitless`, in both production and development React builds, with `<StrictMode>` on.** macOS and Windows still need to run through the Prototypes workflow.
+**Result: passes on Windows, macOS and Linux (GitHub Actions runners), and on a Linux laptop, for QuickJS-ng, V8 and V8 `--jitless`, in both production and development React builds, with `<StrictMode>` on.** Not yet run on real reference hardware for each OS.
 
 ## What it does
 
@@ -49,6 +49,24 @@ Bundle: 151 KB minified for production, 882 KB for development. Each cell is a r
 
 The development build is 3–8× slower than production on every engine.
 
+## Results on GitHub Actions runners (all three OSes)
+
+From [Prototypes run 46419182730](https://github.com/ifeora-emeka/tallo/actions/runs/46419182730) on `dev`, production React build, 1,000 keyed rows. All POC E assertions and the V8 breakpoint test passed on every OS. Runners are 2–3× faster than the Linux laptop above, and they're shared VMs, so treat this as relative data, not targets.
+
+| Engine | OS | Boot + bundle | First render | Press round trip | Reverse 1,000 (JS) | Re-render 1,000 (JS) | Binary |
+|---|---|---|---|---|---|---|---|
+| QuickJS-ng | macOS | 13 ms | 28 ms | 0.3 ms | 67 ms | 17 ms | — |
+| QuickJS-ng | Linux | 18 ms | 58 ms | 0.4 ms | 134 ms | 35 ms | 1.8 MB |
+| QuickJS-ng | Windows | 21 ms | 61 ms | 0.6 ms | 125 ms | 37 ms | 1.4 MB |
+| V8 (JIT) | macOS | 34 ms | 25 ms | 0.3 ms | 11 ms | 2.7 ms | — |
+| V8 (JIT) | Linux | 17 ms | 16 ms | 0.3 ms | 7 ms | 2.8 ms | 48.3 MB |
+| V8 (JIT) | Windows | 18 ms | 17 ms | 0.5 ms | 10 ms | 3.1 ms | 43.9 MB |
+| V8 `--jitless` | macOS | 41 ms | 19 ms | 0.3 ms | 40 ms | 10 ms | — |
+| V8 `--jitless` | Linux | 14 ms | 20 ms | 0.3 ms | 28 ms | 8 ms | 48.3 MB |
+| V8 `--jitless` | Windows | 25 ms | 25 ms | 0.6 ms | 34 ms | 9 ms | 43.9 MB |
+
+On every OS, V8 re-renders about 6–13× faster than QuickJS-ng. QuickJS-ng exceeds a 16 ms frame for a 1,000-component re-render on Linux and Windows runners and is borderline on macOS; V8 with JIT stays under 4 ms.
+
 ## Findings
 
 1. **The pass condition is met.** Hooks, context, keys, StrictMode and both React builds work through the real bridge on all three engine configurations. The custom-host-renderer approach (ADR-0002) holds.
@@ -65,4 +83,4 @@ The development build is 3–8× slower than production on every engine.
 - `Tree::apply` clones the whole tree for atomicity. That's a prototype shortcut, and it's most of the "Rust" cost for small updates at 10k rows (about 8–13 ms).
 - Timers run in virtual time: React's scheduler never really yields.
 - The RSS numbers in the harness output are in-process deltas, and they're unreliable for the second build in a run, so they're left out of the tables above.
-- Linux only so far.
+- CI numbers come from shared runners; reference-hardware numbers are still to be taken.

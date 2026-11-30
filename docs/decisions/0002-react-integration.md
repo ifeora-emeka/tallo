@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed: POC E passes on Linux; awaiting macOS/Windows CI runs |
+| **Status** | Proposed: POC E passes on Windows, macOS and Linux (CI) with all three engine configurations |
 | **Date** | 2026-11-30 |
 | **Deciders** | @ifeora-emeka |
 | **Stage 0 POC** | [prototypes/poc-e-react](../../prototypes/poc-e-react/) |

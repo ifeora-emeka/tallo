@@ -11,8 +11,8 @@ Rules:
 
 | POC | Question | Status |
 |---|---|---|
-| [D: JS engine & bridge](./poc-d-js-engine/) | Which engine gives the best startup, size and debugging? What does the bridge cost for 10k nodes? | Linux done; macOS/Windows pending CI. Leaning V8 (draft [ADR-0009](../docs/decisions/0009-js-engine.md)) |
-| [E: React host renderer](./poc-e-react/) | Does `react-reconciler` mutation mode drive the tree? | **Passes on Linux** (all engines); draft [ADR-0002](../docs/decisions/0002-react-integration.md) |
+| [D: JS engine & bridge](./poc-d-js-engine/) | Which engine gives the best startup, size and debugging? What does the bridge cost for 10k nodes? | Measured on all 3 OSes (CI). Leaning V8 (draft [ADR-0009](../docs/decisions/0009-js-engine.md)) |
+| [E: React host renderer](./poc-e-react/) | Does `react-reconciler` mutation mode drive the tree? | **Passes on Windows, macOS, Linux** (all engines); draft [ADR-0002](../docs/decisions/0002-react-integration.md) |
 | F: Text input + IME | | Not started |
 | G: Accessibility | | Not started |
 | A, B, C, H, I | Window/GPU, text, layout, OS surfaces, bundler | Not started |
