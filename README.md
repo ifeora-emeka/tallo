@@ -23,6 +23,7 @@ Tallo is a desktop-first UI framework. You write apps in React + TypeScript + JS
 - `packages/`: JS packages (pnpm + [Turborepo](https://turborepo.dev)).
 - `apps/`: runnable, unpublished apps such as devtools.
 - `xtask/`: repository automation (`cargo xtask ci`, `cargo xtask check-layers`).
+- `scripts/github-settings.sh`: one-time GitHub settings (labels, branch protection, security reporting).
 
 ## Development
 
