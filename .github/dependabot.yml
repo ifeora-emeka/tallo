@@ -3,10 +3,12 @@ updates:
   - package-ecosystem: cargo
     directory: /
     schedule: { interval: weekly }
+    target-branch: dev
     commit-message: { prefix: "chore(deps)" }
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    target-branch: dev
     commit-message: { prefix: "chore(deps)" }
     groups:
       dev-tooling:
@@ -14,4 +16,5 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    target-branch: dev
     commit-message: { prefix: "chore(ci)" }

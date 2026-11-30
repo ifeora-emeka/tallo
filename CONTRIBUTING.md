@@ -19,7 +19,7 @@ cargo xtask ci
 
 ## Workflow
 
-1. Branch from `main`: `feat/…`, `fix/…`, `docs/…`, `chore/…`.
+1. Work on `dev` (the integration branch). Contributors without push access fork, branch from `dev`, and open PRs into `dev`. `main` only receives release PRs from `dev`.
 2. Use [Conventional Commits](https://www.conventionalcommits.org/) for commits and PR titles, for example `feat(core): add flex wrap`.
 3. **Sign off every commit** (Developer Certificate of Origin, <https://developercertificate.org/>): `git commit -s`. CI rejects PRs that contain unsigned commits.
 4. Add a Changeset (`pnpm changeset`) for any change to a published npm package. Rust crates are versioned by release-plz.

@@ -119,7 +119,7 @@ A change is done only when all applicable items hold:
 
 ## Git and PRs
 
-- Branch from `main`: `feat/…`, `fix/…`, `docs/…`, `chore/…`. Never commit to `main` directly.
+- **All work happens on `dev`.** Commit and push to `dev`; never commit to `main` or create other branches. `main` only receives PRs from `dev`, opened by a maintainer.
 - Conventional Commits (`feat(core): add flex wrap`). Every commit has a DCO `Signed-off-by:` line (`git commit -s`).
 - Add a Changeset (`pnpm changeset`) for npm package changes; release-plz handles crates.
 - One logical change per PR; fill in the PR template including "Platforms actually tested".
