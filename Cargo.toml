@@ -2,6 +2,8 @@
 resolver = "3"
 # Add "crates/*" when the first framework crate lands (Stage 1); an unmatched glob is a Cargo error.
 members = ["xtask"]
+# Stage 0 prototypes are a separate, throwaway workspace.
+exclude = ["prototypes"]
 
 [workspace.package]
 edition = "2024"

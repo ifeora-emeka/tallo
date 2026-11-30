@@ -1,0 +1,16 @@
+[package]
+name = "poc-d-js-engine"
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+default = ["quickjs"]
+quickjs = ["dep:rquickjs"]
+v8 = ["dep:v8"]
+
+[dependencies]
+rquickjs = { version = "0.15", optional = true }
+v8 = { version = "152", optional = true }
+memory-stats = "1"

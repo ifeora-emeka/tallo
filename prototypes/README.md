@@ -1,0 +1,18 @@
+# Prototypes (Stage 0)
+
+Throwaway risk prototypes from [docs/ROADMAP.md §3.2](../docs/ROADMAP.md). Each one answers a single question and ends in an ADR in [docs/decisions/](../docs/decisions/).
+
+Rules:
+
+- **Not product code.** Nothing here is shipped, published or imported by `crates/` or `packages/`. Good ideas get rewritten properly in Stage 1.
+- **Separate Cargo workspace** (`prototypes/Cargo.toml`), excluded from the root workspace, so heavy builds (V8) and prototype shortcuts don't touch the main CI gates.
+- **Honest results.** Every POC README states the machine and OS each number came from, what was *not* measured, and the pass condition from the roadmap.
+- Run on all three OSes through the manual **Prototypes** workflow (`.github/workflows/prototypes.yml`).
+
+| POC | Question | Status |
+|---|---|---|
+| [D: JS engine & bridge](./poc-d-js-engine/) | Which engine gives the best startup, size and debugging? What does the bridge cost for 10k nodes? | In progress: QuickJS-ng and V8 measured on Linux |
+| E: React host renderer | Does `react-reconciler` mutation mode drive the tree? | Next |
+| F: Text input + IME | | Not started |
+| G: Accessibility | | Not started |
+| A, B, C, H, I | Window/GPU, text, layout, OS surfaces, bundler | Not started |

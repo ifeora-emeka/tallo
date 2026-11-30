@@ -3,3 +3,11 @@ packages:
   - "packages/*"
   - "examples/*"
   - "templates/*"
+
+# dependency-cruiser cannot parse with TypeScript 7.0 (needs >=7.1 or <7). Give it
+# its own TS 6 for parsing only; the repo still type-checks with the root TypeScript.
+# Remove once TypeScript 7.1 is stable and the root is upgraded.
+packageExtensions:
+  dependency-cruiser:
+    dependencies:
+      typescript: "^6"

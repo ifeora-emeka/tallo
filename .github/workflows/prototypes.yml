@@ -1,0 +1,46 @@
+name: Prototypes
+
+# Stage 0 POCs: run manually or when prototypes change. Not a required check.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["prototypes/**", ".github/workflows/prototypes.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  poc-d:
+    name: poc-d ${{ matrix.engine }} (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        engine: [quickjs, v8, v8-jitless]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: prototypes
+    steps:
+      - uses: actions/checkout@v5
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: prototypes
+          key: ${{ matrix.engine }}
+      - name: Test decoder
+        run: cargo test --release
+      - name: Build
+        run: |
+          feature=${{ matrix.engine }}; feature=${feature%-jitless}
+          cargo build --release --no-default-features --features "$feature"
+      - name: Run
+        env:
+          POC_V8_FLAGS: ${{ matrix.engine == 'v8-jitless' && '--jitless' || '' }}
+        run: |
+          bin=target/release/poc-d-js-engine; [ -f "$bin.exe" ] && bin="$bin.exe"
+          {
+            echo "### POC D: ${{ matrix.engine }} on ${{ matrix.os }}"
+            for i in 1 2 3; do ./"$bin"; echo; done
+            echo "Binary size: $(wc -c < "$bin") bytes"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
