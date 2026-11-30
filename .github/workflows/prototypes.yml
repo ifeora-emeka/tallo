@@ -33,6 +33,10 @@ jobs:
         with:
           workspaces: prototypes
           key: ${{ matrix.engine }}
+          # V8's build script downloads a prebuilt static library into target/ that the
+          # cache doesn't keep; a restored, "fresh" build script then can't find it. Cache
+          # only the registry for V8 jobs.
+          cache-targets: ${{ matrix.engine == 'quickjs' }}
       - uses: pnpm/action-setup@v4
         with:
           version: 11.25.0
