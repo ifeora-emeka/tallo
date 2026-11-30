@@ -1,0 +1,12 @@
+[package]
+name = "poc-g-accessibility"
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+accesskit = "0.25"
+accesskit_winit = "0.34"
+winit = "0.30"
+softbuffer = "0.4"

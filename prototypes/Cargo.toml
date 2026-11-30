@@ -2,7 +2,7 @@
 # workspace: heavy engine builds (V8) stay out of the main CI and lint gates.
 [workspace]
 resolver = "3"
-members = ["poc-d-js-engine", "poc-e-react"]
+members = ["poc-d-js-engine", "poc-e-react", "poc-g-accessibility"]
 
 [workspace.package]
 edition = "2024"

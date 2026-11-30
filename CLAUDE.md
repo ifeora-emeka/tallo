@@ -57,6 +57,16 @@ Path-specific rules load automatically from `.claude/rules/` (Rust, TypeScript, 
 11. **Never block the main thread or the JS thread** on I/O or on each other. Cross-thread work is messages/promises.
 12. **Secrets:** never read `.env*`, signing certificates or credentials; never print tokens in logs or tests.
 
+## Working with the project owner
+
+The owner is not a technical person. When a decision is theirs (product direction, trade-offs, dependencies, anything in "Ask before you" below):
+
+- **Ask instead of guessing.** If something is unclear or open, ask before acting.
+- **Plain language.** Explain each option in a sentence a non-developer can follow: what it means for the product, cost and risk. No unexplained jargon.
+- **Always recommend.** Put your recommended option first, mark it "(Recommended)", and say why in one line.
+- **Few, batched questions.** Group related questions and ask them together. Don't ask about things you can decide safely yourself; decide, then mention what you chose.
+- **Steps they must do themselves** (GitHub settings, testing on their machines): give exact, copy-paste instructions.
+
 ## Ask before you
 
 - Add or upgrade a dependency (Rust or npm) — state licence, size and why existing deps don't cover it.
