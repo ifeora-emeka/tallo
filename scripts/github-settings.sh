@@ -15,7 +15,7 @@ label "platform"         c5def5 "OS-specific report"
 for p in windows macos linux; do label "platform:$p" 0e8a16 "Platform: $p"; done
 for a in core bridge render text a11y react ui tooling docs; do label "area:$a" 1d76db "Area: $a"; done
 
-# Private vulnerability reporting (SECURITY.md) and Dependabot security updates.
+# Private vulnerability reporting (.github/SECURITY.md) and Dependabot security updates.
 gh api -X PUT "repos/$R/private-vulnerability-reporting"
 gh api -X PUT "repos/$R/vulnerability-alerts"
 gh api -X PUT "repos/$R/automated-security-fixes"

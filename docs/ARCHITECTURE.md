@@ -185,11 +185,11 @@ tallo/
 ├── rust-toolchain.toml
 ├── deny.toml                  # cargo-deny: licences, advisories, bans (incl. layering)
 ├── LICENSE-MIT, LICENSE-APACHE
-├── README.md, VISION.md, ARCHITECTURE.md, FRAMEWORK-SPEC.md, ROADMAP.md
-├── CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, GOVERNANCE.md
+├── README.md, CONTRIBUTING.md # what every developer needs first; everything else lives in docs/
 ├── AGENTS.md, CLAUDE.md       # agent instructions (AGENTS.md points to CLAUDE.md)
-├── .github/                   # workflows, issue/PR templates, CODEOWNERS
+├── .github/                   # workflows, issue/PR templates, CODEOWNERS, CODE_OF_CONDUCT.md, SECURITY.md
 ├── docs/
+│   ├── VISION.md, ARCHITECTURE.md, FRAMEWORK-SPEC.md, ROADMAP.md, GOVERNANCE.md
 │   ├── decisions/             # ADRs: 0001-licence.md ...
 │   ├── spec/                  # style spec, layout spec, event spec (normative)
 │   ├── guides/
@@ -585,7 +585,7 @@ Rule: a platform is "supported" only when its CI job is green.
 - No remote code loading in production; bundle is signed with the app.
 - `unsafe` Rust limited to backend FFI modules; each block has a `// SAFETY:` comment; `cargo-geiger` report in CI.
 - Dependencies audited with `cargo-deny` and `npm audit`/`osv-scanner`; Renovate for updates.
-- Vulnerability disclosure via `SECURITY.md` and GitHub private advisories.
+- Vulnerability disclosure via `.github/SECURITY.md` and GitHub private advisories.
 - Diagnostics never send data off-device without explicit opt-in.
 
 ---

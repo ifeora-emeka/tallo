@@ -6,7 +6,7 @@ body:
     id: what
     attributes:
       label: What happened?
-      description: Include what you expected, citing FRAMEWORK-SPEC.md if relevant.
+      description: Include what you expected, citing docs/FRAMEWORK-SPEC.md if relevant.
     validations:
       required: true
   - type: textarea

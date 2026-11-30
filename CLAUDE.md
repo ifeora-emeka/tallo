@@ -4,10 +4,14 @@ Tallo is a desktop-first UI framework. Apps are written in React + TypeScript + 
 
 ## Source of truth (read the relevant one before changing behaviour)
 
-- `VISION.md` — why, scope, non-goals. `ARCHITECTURE.md` — layers, threads, bridge, constraints P1–P9 (§17).
-- `FRAMEWORK-SPEC.md` + `docs/spec/*.md` — the public API. If code and spec disagree, stop and ask.
-- `ROADMAP.md` — current stage and its exit criteria. Don't build work from a later stage.
+Design and planning docs live in `docs/`; read them there rather than relying on memory or this summary.
+
+
+- `docs/VISION.md` — why, scope, non-goals. `docs/ARCHITECTURE.md` — layers, threads, bridge, constraints P1–P9 (§17).
+- `docs/FRAMEWORK-SPEC.md` + `docs/spec/*.md` — the public API. If code and spec disagree, stop and ask.
+- `docs/ROADMAP.md` — current stage and its exit criteria. Don't build work from a later stage.
 - `docs/decisions/` — ADRs. Don't reverse an accepted ADR without writing a new one.
+- `docs/GOVERNANCE.md`, `.github/SECURITY.md`, `.github/CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` — process and policy.
 
 ## Commands
 
@@ -45,7 +49,7 @@ Path-specific rules load automatically from `.claude/rules/` (Rust, TypeScript, 
 3. **Don't claim what you didn't test.** Never say a platform works unless you ran it there or CI did. Say "untested on macOS/Windows" plainly.
 4. **No fake completeness.** No stubs, `todo!()`, `unimplemented!()`, skipped tests or placeholder UI presented as done. If something is partial, say so in the report and open a follow-up.
 5. **Never weaken a check to go green.** Don't delete or `#[ignore]` failing tests, loosen clippy/ESLint/TypeScript rules, add `// @ts-ignore`, `as any`, or `#[allow(...)]` without a comment explaining why and the user's approval.
-6. **Public API changes update the spec in the same change** (`FRAMEWORK-SPEC.md` or `docs/spec/`), plus types, docs and an example.
+6. **Public API changes update the spec in the same change** (`docs/FRAMEWORK-SPEC.md` or `docs/spec/`), plus types, docs and an example.
 7. **Every new style property needs desktop, CSS and mobile mappings** in `docs/spec/style.md` (P3).
 8. **"Native" means OS surfaces only.** Never describe framework-drawn controls as native widgets in code, docs or comments.
 9. **Accessibility is part of the feature.** New or changed interactive components need roles, names, states, keyboard behaviour and a semantics test.
@@ -63,7 +67,7 @@ Path-specific rules load automatically from `.claude/rules/` (Rust, TypeScript, 
 
 ## How to work
 
-1. **Explore** — read the relevant spec section, ADR and existing code/tests. Find the stage in `ROADMAP.md`.
+1. **Explore** — read the relevant spec section, ADR and existing code/tests. Find the stage in `docs/ROADMAP.md`.
 2. **Plan** — for anything over ~30 lines or touching more than one crate/package, write a short plan (files, approach, tests, risks) and share it before coding.
 3. **Test first where practical** — write the failing test or layout fixture, then implement.
 4. **Implement** — small, focused diffs; match surrounding style; no drive-by refactors.
@@ -77,7 +81,7 @@ Run after implementing, before reporting. Repeat until a pass finds nothing, **m
 1. **Verify mechanically** — run the narrow tests, then `pnpm check`. Read failures fully; fix root causes, not symptoms.
 2. **Re-read the diff as a reviewer** (`git diff`), checking:
    - Does it do what was asked — nothing more, nothing missing?
-   - Spec conformance: names, defaults, types match `FRAMEWORK-SPEC.md`.
+   - Spec conformance: names, defaults, types match `docs/FRAMEWORK-SPEC.md`.
    - Layering (rule 1) and portability (P1–P9) still hold.
    - Errors: actionable messages; no panics/unwraps on input that can come from JS, files or the OS.
    - Lifecycle: every created node/resource/subscription is disposed; no leaks across reloads.

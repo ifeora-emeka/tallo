@@ -20,4 +20,4 @@ Each foundational choice gets an ADR that lists the alternatives considered and 
 | 0014 | OS integrations: muda, rfd, arboard, tray-icon | Pending Stage 0 POC H |
 | 0015 | Future web renderer: DOM-backed, TS only | Documented, deferred |
 
-The proposed defaults for each are in [ARCHITECTURE.md §1](../../ARCHITECTURE.md).
+The proposed defaults for each are in [ARCHITECTURE.md §1](../ARCHITECTURE.md).

@@ -8,7 +8,7 @@
 
 ## Spec / ADR
 
-<!-- Sections of FRAMEWORK-SPEC.md, docs/spec/ or ADRs updated, or "none" -->
+<!-- Sections of docs/FRAMEWORK-SPEC.md, docs/spec/ or ADRs updated, or "none" -->
 
 ## Validation
 

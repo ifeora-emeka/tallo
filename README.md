@@ -10,11 +10,14 @@ Tallo is a desktop-first UI framework. You write apps in React + TypeScript + JS
 
 | Document | Answers |
 |---|---|
-| [VISION.md](./VISION.md) | Why, for whom, scope and non-goals |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | Layers, crates, threads, bridge, portability constraints |
-| [FRAMEWORK-SPEC.md](./FRAMEWORK-SPEC.md) | The public API developers will write against |
-| [ROADMAP.md](./ROADMAP.md) | Stages, exit criteria and release gates |
+| [docs/VISION.md](./docs/VISION.md) | Why, for whom, scope and non-goals |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Layers, crates, threads, bridge, portability constraints |
+| [docs/FRAMEWORK-SPEC.md](./docs/FRAMEWORK-SPEC.md) | The public API developers will write against |
+| [docs/ROADMAP.md](./docs/ROADMAP.md) | Stages, exit criteria and release gates |
 | [docs/decisions/](./docs/decisions/) | Architecture Decision Records |
+| [docs/GOVERNANCE.md](./docs/GOVERNANCE.md) | How decisions are made |
+| [.github/SECURITY.md](./.github/SECURITY.md) | Reporting vulnerabilities |
+| [.github/CODE_OF_CONDUCT.md](./.github/CODE_OF_CONDUCT.md) | Community standards |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | How to contribute (humans and agents: also [AGENTS.md](./AGENTS.md)) |
 
 ## Repository layout
@@ -22,6 +25,7 @@ Tallo is a desktop-first UI framework. You write apps in React + TypeScript + JS
 - `crates/`: Rust workspace (Cargo). Framework crates arrive in Stage 1.
 - `packages/`: JS packages (pnpm + [Turborepo](https://turborepo.dev)).
 - `apps/`: runnable, unpublished apps such as devtools.
+- `docs/`: design docs (vision, architecture, spec, roadmap), ADRs and, later, normative sub-specs and guides.
 - `xtask/`: repository automation (`cargo xtask ci`, `cargo xtask check-layers`).
 - `scripts/github-settings.sh`: one-time GitHub settings (labels, branch protection, security reporting).
 

@@ -6,13 +6,13 @@ paths:
   - "packages/testing/src/**"
   - "packages/cli/src/**"
   - "protocol/**"
-  - "FRAMEWORK-SPEC.md"
+  - "docs/FRAMEWORK-SPEC.md"
   - "docs/spec/**"
 ---
 
 # Public API rules
 
-- `FRAMEWORK-SPEC.md` (or `docs/spec/*.md`) is the source of truth. If code and spec disagree, stop and ask.
+- `docs/FRAMEWORK-SPEC.md` (or `docs/spec/*.md`) is the source of truth. If code and spec disagree, stop and ask.
 - Any public API change updates the spec, types, docs and at least one example in the same change, and the PR is labelled `public-api`.
 - Every component states a portability class and has a §4.12 reference page before it counts as released.
 - Naming: PascalCase noun components; `onPress`/`onChangeText`/`onValueChange` events; booleans without `is`.

@@ -18,7 +18,7 @@ body:
   - type: checkboxes
     id: decision-test
     attributes:
-      label: Decision test (VISION.md §15)
+      label: Decision test (docs/VISION.md §15)
       options:
         - label: Helps someone ship a real desktop app
         - label: Keeps the browser out of native targets

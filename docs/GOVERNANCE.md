@@ -2,7 +2,7 @@
 
 ## Current model: BDFL
 
-Tallo is currently led by its founder, [@ifeora-emeka](https://github.com/ifeora-emeka), who has final say on direction, architecture and releases. Decisions are made in public: foundational choices are recorded as ADRs in [docs/decisions/](./docs/decisions/), and product direction lives in [VISION.md](./VISION.md).
+Tallo is currently led by its founder, [@ifeora-emeka](https://github.com/ifeora-emeka), who has final say on direction, architecture and releases. Decisions are made in public: foundational choices are recorded as ADRs in [docs/decisions/](./decisions/), and product direction lives in [VISION.md](./VISION.md).
 
 ## Path to maintainers
 

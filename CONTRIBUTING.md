@@ -1,10 +1,10 @@
 # Contributing to Tallo
 
-Thanks for your interest. Tallo is in **Stage 0** (see [ROADMAP.md](./ROADMAP.md)), so the most useful contributions right now are reviews of the design documents and help with the risk prototypes.
+Thanks for your interest. Tallo is in **Stage 0** (see [docs/ROADMAP.md](./docs/ROADMAP.md)), so the most useful contributions right now are reviews of the design documents and help with the risk prototypes.
 
 ## Before you start
 
-- Read [VISION.md](./VISION.md) and the relevant parts of [ARCHITECTURE.md](./ARCHITECTURE.md) and [FRAMEWORK-SPEC.md](./FRAMEWORK-SPEC.md).
+- Read [docs/VISION.md](./docs/VISION.md) and the relevant parts of [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) and [docs/FRAMEWORK-SPEC.md](./docs/FRAMEWORK-SPEC.md).
 - For anything non-trivial, open an issue first so the approach can be agreed before you write code.
 - Coding agents follow [CLAUDE.md](./CLAUDE.md), which is also the strictest statement of the house rules for humans.
 
@@ -35,7 +35,7 @@ cargo xtask ci
 
 ## API review checklist (PRs labelled `public-api`)
 
-- [ ] `FRAMEWORK-SPEC.md` or `docs/spec/` updated
+- [ ] `docs/FRAMEWORK-SPEC.md` or `docs/spec/` updated
 - [ ] Portability class stated (Portable / Adapted / Desktop / Platform / Experimental)
 - [ ] Names follow §1.4 naming conventions
 - [ ] Style properties have desktop, CSS and mobile mappings

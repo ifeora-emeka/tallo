@@ -13,7 +13,7 @@ Review `git diff main...HEAD` (plus uncommitted changes) as a strict reviewer wh
 
 ## 2. Scope and spec
 - [ ] Does exactly what was asked, nothing more and nothing missing.
-- [ ] Names, defaults and types match `FRAMEWORK-SPEC.md` / `docs/spec/`; spec updated if the public API moved.
+- [ ] Names, defaults and types match `docs/FRAMEWORK-SPEC.md` / `docs/spec/`; spec updated if the public API moved.
 - [ ] Work belongs to the current ROADMAP stage.
 - [ ] No reversal of an accepted ADR without a new ADR.
 
